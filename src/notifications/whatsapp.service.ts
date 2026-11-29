@@ -20,6 +20,12 @@ export class WhatsAppService {
   private fromNumber: string = '';
   private isConfigured: boolean = false;
 
+  // WhatsApp Content Template SIDs (set in environment variables)
+  private readonly TEMPLATE_PAYMENT_CONFIRMED = process.env.WHATSAPP_TEMPLATE_PAYMENT_CONFIRMED || '';
+  private readonly TEMPLATE_ORDER_READY = process.env.WHATSAPP_TEMPLATE_ORDER_READY || '';
+  private readonly TEMPLATE_OUT_FOR_DELIVERY = process.env.WHATSAPP_TEMPLATE_OUT_FOR_DELIVERY || '';
+  private readonly TEMPLATE_DELIVERED = process.env.WHATSAPP_TEMPLATE_DELIVERED || '';
+
   constructor() {
     this.initialize();
   }
@@ -75,7 +81,57 @@ export class WhatsAppService {
   }
 
   /**
-   * Send WhatsApp message using approved template
+   * Send WhatsApp message using approved Content Template (Production)
+   */
+  private async sendTemplateMessage(
+    to: string,
+    contentSid: string,
+    variables: Record<string, string>
+  ): Promise<boolean> {
+    if (!this.isConfigured || !this.client) {
+      this.logger.warn('⚠️ WhatsApp not configured - message not sent');
+      return false;
+    }
+
+    const toWhatsApp = this.formatWhatsAppNumber(to);
+
+    try {
+      this.logger.log(`💬 Sending WhatsApp template to ${toWhatsApp} (ContentSid: ${contentSid})`);
+
+      const message = await this.client.messages.create({
+        from: this.fromNumber,
+        to: toWhatsApp,
+        contentSid: contentSid,
+        contentVariables: JSON.stringify(variables),
+      });
+
+      this.logger.log(`✅ WhatsApp sent (SID: ${message.sid}, status: ${message.status})`);
+      return true;
+    } catch (error: any) {
+      const errorCode = error?.code;
+      const errorMsg = error?.message || String(error);
+
+      this.logger.error(`❌ WhatsApp FAILED to ${toWhatsApp} [${errorCode}]: ${errorMsg}`);
+
+      // Common errors
+      if (errorCode === 63016) {
+        this.logger.warn('⚠️ Message template not approved. Approve templates in Twilio Console.');
+      } else if (errorCode === 21656) {
+        this.logger.warn('⚠️ ContentVariables parameter is invalid. Check template variables.');
+      } else if (errorCode === 21408) {
+        this.logger.warn('⚠️ Message blocked: Enable WhatsApp for Rwanda in Geo-Permissions.');
+      } else if (errorCode === 21211) {
+        this.logger.warn('⚠️ Invalid WhatsApp number format');
+      } else if (errorCode === 63007) {
+        this.logger.warn('⚠️ Customer has not opted in to receive WhatsApp messages');
+      }
+
+      return false;
+    }
+  }
+
+  /**
+   * Send WhatsApp message using plain text (Sandbox/Testing only)
    */
   private async sendMessage(to: string, body: string): Promise<boolean> {
     if (!this.isConfigured || !this.client) {
@@ -102,24 +158,24 @@ export class WhatsAppService {
 
       this.logger.error(`❌ WhatsApp FAILED to ${toWhatsApp} [${errorCode}]: ${errorMsg}`);
 
-      // Common errors
-      if (errorCode === 63016) {
-        this.logger.warn('⚠️ Message template not approved. Approve templates in Twilio Console.');
-      } else if (errorCode === 21211) {
-        this.logger.warn('⚠️ Invalid WhatsApp number format');
-      } else if (errorCode === 63007) {
-        this.logger.warn('⚠️ Customer has not opted in to receive WhatsApp messages');
-      }
-
       return false;
     }
   }
 
   /**
    * 💳 Payment confirmed notification
-   * Template: payment_confirmed
+   * Uses template if configured, otherwise sends plain text (sandbox)
    */
   async sendPaymentConfirmed(phone: string, orderId: string, amount: number): Promise<boolean> {
+    // Try template first (production)
+    if (this.TEMPLATE_PAYMENT_CONFIRMED) {
+      return this.sendTemplateMessage(phone, this.TEMPLATE_PAYMENT_CONFIRMED, {
+        '1': orderId,
+        '2': amount.toString(),
+      });
+    }
+
+    // Fallback to plain text (sandbox/testing)
     const message = `✅ Payment confirmed!\n\nOrder #${orderId}\nAmount: ${amount.toLocaleString()} RWF\n\nYour order is being prepared. We'll notify you when it's ready for delivery.\n\nHaraka - Fast Delivery`;
     return this.sendMessage(phone, message);
   }
