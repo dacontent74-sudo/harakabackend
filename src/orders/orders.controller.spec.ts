@@ -23,7 +23,11 @@ describe('OrdersController.updateOrderStatus (restaurant)', () => {
       sendOrderConfirmed: ok(), sendOrderPreparing: ok(), sendCourierAssigned: ok(), sendCourierArrivedAtPickup: ok(),
       sendOrderReady: ok(), sendOrderPickedUp: ok(), sendOrderDelivered: ok(), sendOrderCancelled: smsCancelled,
     };
-    const ctrl = new OrdersController(ordersService, new StatusValidationService(), sms);
+    const whatsapp: any = {
+      sendPaymentConfirmed: ok(), sendCourierOnTheWay: ok(), sendOrderPickedUp: ok(), sendOrderDelivered: ok(),
+      isWhatsAppConfigured: () => false,
+    };
+    const ctrl = new OrdersController(ordersService, new StatusValidationService(), sms, whatsapp);
     return { ctrl, ordersService, smsCancelled, get stored() { return stored; } };
   }
 

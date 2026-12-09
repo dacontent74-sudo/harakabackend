@@ -26,21 +26,21 @@ export class PricingController {
       success: true,
       data: {
         motorcycle: {
-          base: 500,
+          base: 800,
           tiers: [
             { min: 0, max: 3, rate: 0, description: 'Base fee only' },
-            { min: 3, max: 5, rate: 200, description: 'RWF 200 per km' },
-            { min: 5, max: 10, rate: 150, description: 'RWF 150 per km' },
-            { min: 10, max: null, rate: 100, description: 'RWF 100 per km' },
+            { min: 3, max: 5, rate: 250, description: 'RWF 250 per km' },
+            { min: 5, max: 10, rate: 200, description: 'RWF 200 per km' },
+            { min: 10, max: null, rate: 150, description: 'RWF 150 per km' },
           ],
         },
         car: {
-          base: 1000,
+          base: 1200,
           tiers: [
             { min: 0, max: 3, rate: 0, description: 'Base fee only' },
-            { min: 3, max: 5, rate: 300, description: 'RWF 300 per km' },
-            { min: 5, max: 10, rate: 250, description: 'RWF 250 per km' },
-            { min: 10, max: null, rate: 200, description: 'RWF 200 per km' },
+            { min: 3, max: 5, rate: 350, description: 'RWF 350 per km' },
+            { min: 5, max: 10, rate: 300, description: 'RWF 300 per km' },
+            { min: 10, max: null, rate: 250, description: 'RWF 250 per km' },
           ],
         },
       },

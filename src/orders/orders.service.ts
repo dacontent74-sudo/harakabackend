@@ -89,8 +89,7 @@ export class OrdersService {
   async createPendingOrder(dto: CreatePendingOrderDto) {
     const orderId = this.generateOrderId();
 
-    console.log('📦 Creating pending order');
-    console.log('📥 Received DTO:', JSON.stringify(dto, null, 2));
+    this.logger.log('📦 Creating pending order');
 
     // Note: Pickup coordinates are optional for pending orders
     // They will be added when sender selects pickup location later
@@ -106,9 +105,7 @@ export class OrdersService {
 
     const savedOrder = await this.orderRepository.save(order);
 
-    console.log('✅ Pending order created successfully');
-    console.log('🔗 Shareable link:', savedOrder.shareableLink);
-    console.log('📋 Order ID:', savedOrder.id);
+    this.logger.log(`✅ Pending order created: ${savedOrder.id}`);
 
     return savedOrder;
   }
@@ -129,8 +126,7 @@ export class OrdersService {
     dto.deliveryLatitude = v.lat;
     dto.deliveryLongitude = v.lng;
 
-    console.log('📍 Updating delivery location for order:', orderId);
-    console.log('📥 Delivery location data:', JSON.stringify(dto, null, 2));
+    this.logger.log(`📍 Updating delivery location for order: ${orderId}`);
 
     // Calculate distance
     const distance = this.calculateDistance(
@@ -140,12 +136,12 @@ export class OrdersService {
       dto.deliveryLongitude,
     );
 
-    console.log('📏 Calculated distance:', distance);
+    this.logger.log(`📏 Distance: ${distance}km`);
 
     // Calculate pricing
     const pricing = this.pricingService.calculateDeliveryFee(distance, order.vehicleType as 'motorcycle' | 'car');
 
-    console.log('💰 Calculated pricing:', JSON.stringify(pricing, null, 2));
+    this.logger.log(`💰 Pricing: ${pricing.total} RWF`);
 
     // Update order
     order.deliveryLatitude = dto.deliveryLatitude;
@@ -158,7 +154,7 @@ export class OrdersService {
 
     const updatedOrder = await this.orderRepository.save(order);
 
-    console.log('✅ Order updated in database');
+    this.logger.log(`✅ Order ${orderId} updated`);
 
     return updatedOrder;
   }

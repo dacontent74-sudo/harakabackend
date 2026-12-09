@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryColumn, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
 @Entity('orders')
 export class Order {
@@ -60,6 +60,7 @@ export class Order {
   @Column({ type: 'json', nullable: true })
   pricing: any;
 
+  @Index()
   @Column()
   status: string;
 
@@ -85,6 +86,7 @@ export class Order {
   @Column({ nullable: true })
   paymentStatus: string; // pending, paid, failed
 
+  @Index()
   @Column({ nullable: true })
   depositId: string; // PawaPay deposit ID
 
@@ -92,6 +94,7 @@ export class Order {
   receiverPaysOnDelivery: boolean; // If true, courier collects payment from receiver
 
   // Courier Fields
+  @Index()
   @Column({ nullable: true })
   courierId: number;
 
@@ -115,6 +118,7 @@ export class Order {
 
   // Restaurant that owns a food order. Null on orders created before this
   // column existed; those are matched by restaurantName instead.
+  @Index()
   @Column({ type: 'int', nullable: true })
   merchantId: number;
 

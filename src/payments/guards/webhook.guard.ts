@@ -47,21 +47,7 @@ export class WebhookGuard implements CanActivate {
       }
     }
 
-    // Layer 1: Check if from trusted webhook router (Africa Cyber Trust)
-    // Africa Cyber Trust uses Python requests library to forward webhooks
-    if (userAgent.includes('python-requests')) {
-      this.logger.log(`✅ Webhook from trusted router (Africa Cyber Trust)`);
-      return true;
-    }
-
-    // Layer 2: Check if from PawaPay directly (if they send directly in future)
-    // PawaPay may use specific user-agents or IPs
-    if (userAgent.includes('pawapay')) {
-      this.logger.log(`✅ Webhook from PawaPay`);
-      return true;
-    }
-
-    // Layer 3: Check if from whitelisted IP (localhost, testing, known IPs)
+    // Layer 1: Check if from whitelisted IP (localhost, testing, known IPs)
     if (this.ALLOWED_IPS.includes(clientIp)) {
       this.logger.log(`✅ Webhook from whitelisted IP: ${clientIp}`);
       return true;

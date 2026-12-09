@@ -70,9 +70,9 @@ export class WhatsAppService {
 
     let cleaned = phone.replace(/\s+/g, '').replace(/[^0-9+]/g, '');
 
-    // Rwanda: convert 078... to +2507...
+    // Rwanda: convert 078... to +250 78...
     if (cleaned.startsWith('07')) {
-      cleaned = '+25' + cleaned;
+      cleaned = '+250' + cleaned.slice(1);
     } else if (cleaned.startsWith('25') && !cleaned.startsWith('+')) {
       cleaned = '+' + cleaned;
     }

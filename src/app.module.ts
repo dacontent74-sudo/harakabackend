@@ -39,9 +39,7 @@ import { NotificationsModule } from './notifications/notifications.module';
       type: 'postgres',
       url: process.env.DATABASE_URL,
       entities: [Order, Courier, Merchant, MenuItem, Withdrawal, User, AuditLog, AdminNotification],
-      // Schema auto-sync keeps the DB in step with the entities (additive changes only
-      // in this codebase). Set DB_SYNCHRONIZE=false once you switch to migrations.
-      synchronize: process.env.DB_SYNCHRONIZE !== 'false',
+      synchronize: process.env.DB_SYNCHRONIZE === 'true',
       ssl: process.env.DATABASE_URL && process.env.DATABASE_SSL !== 'false' ? { rejectUnauthorized: false } : false,
       // 🚀 PERFORMANCE: Optimize connection pooling for Render starter plan
       extra: {

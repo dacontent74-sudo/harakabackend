@@ -332,7 +332,7 @@ export class CouriersService {
       .createQueryBuilder()
       .update(Order)
       .set(updates)
-      .where('id = :id', { id: orderId })
+      .where('id = :id AND status = :oldStatus', { id: orderId, oldStatus: previousStatus })
       .execute();
 
     // Refresh order to get updated values for notifications
@@ -359,12 +359,17 @@ export class CouriersService {
       });
 
       if (courier) {
-        courier.totalDeliveries += 1;
         const deliveryFee = parseFloat(order.deliveryFee?.toString() || '0');
-        const currentEarnings = parseFloat(courier.totalEarnings?.toString() || '0');
-        courier.totalEarnings = currentEarnings + deliveryFee;
-        courier.status = 'online';
-        await this.courierRepository.save(courier);
+        await this.courierRepository
+          .createQueryBuilder()
+          .update()
+          .set({
+            totalDeliveries: () => '"totalDeliveries" + 1',
+            totalEarnings: () => `"totalEarnings" + ${deliveryFee}`,
+            status: 'online',
+          })
+          .where('id = :id', { id: courierId })
+          .execute();
       }
     }
 
